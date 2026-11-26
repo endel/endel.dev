@@ -1,0 +1,14 @@
+#!/bin/sh
+# Renders colyseus-thumb.html into images/og/colyseus.webp (1200x630). Needs Chrome and cwebp.
+set -e
+cd "$(dirname "$0")"
+CHROME=${CHROME:-"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"}
+PNG=$(mktemp -t colyseus-thumb).png
+
+"$CHROME" --headless=new --disable-gpu --hide-scrollbars \
+  --force-device-scale-factor=1 --window-size=1200,630 \
+  --virtual-time-budget=4000 \
+  --screenshot="$PNG" "file://$PWD/colyseus-thumb.html" 2>/dev/null
+cwebp -quiet -q 88 "$PNG" -o ../images/og/colyseus.webp
+rm "$PNG"
+echo "wrote images/og/colyseus.webp"

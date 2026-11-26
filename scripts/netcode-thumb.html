@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<!-- Source of images/og/netcode-io.webp: a still of the netcode.io hero mesh. Render with scripts/netcode-thumb.sh -->
+<html><head><meta charset="UTF-8">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;500&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box }
+body {
+  width: 1200px; height: 630px; overflow: hidden; position: relative;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: radial-gradient(120% 90% at 50% 100%, #10212b, #05090c 55%, #000);
+  color: #f2f2f2; font-family: Montserrat, sans-serif; text-align: center;
+}
+canvas { position: absolute; inset: 0 }
+.logo { position: relative; height: 300px; filter: drop-shadow(0 0 38px rgba(54, 195, 230, 0.28)) }
+p { position: relative; font-size: 32px; font-weight: 300; margin-top: 22px; letter-spacing: 0.01em; color: #cfd8dc }
+</style></head><body>
+<canvas width="1200" height="630"></canvas>
+<img class="logo" src="../images/logos/netcode-mark.svg">
+<p>Networking software in pure Zig</p>
+<script>
+// Static take on the site's backdrop: packets routed across a cyan mesh.
+const canvas = document.querySelector('canvas'), g = canvas.getContext('2d');
+const W = 1200, H = 630, CELL = 60, OX = W / 2 % CELL, OY = 15;
+const COLORS = ['54,195,230', '155,231,255', '31,160,200']; // cyan, ice, deep teal
+
+// seeded, so every render is the same picture
+let seed = 11;
+const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 2 ** 32;
+const pick = n => Math.floor(rnd() * n);
+
+const cols = Math.floor((W - OX) / CELL) + 1, rows = Math.floor((H - OY) / CELL) + 1;
+const X = i => OX + i * CELL + 0.5, Y = j => OY + j * CELL + 0.5;
+
+// mesh
+g.strokeStyle = 'rgba(54,195,230,0.11)';
+g.beginPath();
+for (let i = 0; i < cols; i++) { g.moveTo(X(i), 0); g.lineTo(X(i), H); }
+for (let j = 0; j < rows; j++) { g.moveTo(0, Y(j)); g.lineTo(W, Y(j)); }
+g.stroke();
+g.fillStyle = 'rgba(54,195,230,0.3)';
+for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) g.fillRect(X(i) - 2, Y(j) - 2, 3, 3);
+
+// packets: a glowing head with the route it just took fading behind it
+const DIRS = [[1, 0], [0, 1], [-1, 0], [0, -1]];
+g.lineCap = 'round';
+for (let k = 0; k < 26; k++) {
+  const rgb = COLORS[pick(COLORS.length)];
+  let i = pick(cols), j = pick(rows), d = pick(4);
+  const path = [[X(i), Y(j)]];
+  for (let step = 0, n = 3 + pick(4); step < n; step++) {
+    if (rnd() < 0.45) d = (d + (rnd() < 0.5 ? 1 : 3)) % 4; // turn at a junction
+    i += DIRS[d][0]; j += DIRS[d][1];
+    path.push([X(i), Y(j)]);
+  }
+  for (let s = 1; s < path.length; s++) {
+    const a = (s / path.length) ** 2 * 0.75;
+    g.strokeStyle = `rgba(${rgb},${a})`;
+    g.lineWidth = 1.6;
+    g.beginPath(); g.moveTo(...path[s - 1]); g.lineTo(...path[s]); g.stroke();
+  }
+  const [hx, hy] = path[path.length - 1];
+  const glow = g.createRadialGradient(hx, hy, 0, hx, hy, 26);
+  glow.addColorStop(0, 'rgba(230,251,255,1)');
+  glow.addColorStop(0.12, `rgba(${rgb},0.8)`);
+  glow.addColorStop(0.4, `rgba(${rgb},0.18)`);
+  glow.addColorStop(1, `rgba(${rgb},0)`);
+  g.fillStyle = glow;
+  g.fillRect(hx - 26, hy - 26, 52, 52);
+}
+
+// fade the mesh toward the edges, and calm it behind the logo and tagline
+g.globalCompositeOperation = 'destination-in';
+const v = g.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, W * 0.62);
+v.addColorStop(0, 'rgba(0,0,0,1)'); v.addColorStop(0.55, 'rgba(0,0,0,0.85)'); v.addColorStop(1, 'rgba(0,0,0,0.12)');
+g.fillStyle = v; g.fillRect(0, 0, W, H);
+g.globalCompositeOperation = 'destination-out';
+g.filter = 'blur(46px)';
+g.fillStyle = 'rgba(0,0,0,0.93)';
+g.beginPath(); g.roundRect(W / 2 - 330, H / 2 - 175, 660, 350, 120); g.fill();
+</script>
+</body></html>
