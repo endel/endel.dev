@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<!-- Source of images/og/endel.jpg, the site's own share image. Render with scripts/site-thumb.sh.
+     The cover mosaic and the counts are read from ../work.js. -->
+<html><head><meta charset="UTF-8">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@700&family=Nunito:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root { --blue: #0a3cff; --ink: #041a80; --paper: #fff }
+* { margin: 0; padding: 0; box-sizing: border-box }
+body {
+  width: 1200px; height: 630px; overflow: hidden; position: relative;
+  background: var(--ink); font-family: Nunito, sans-serif; -webkit-font-smoothing: antialiased;
+}
+
+/* ---- cover mosaic: oversized and tilted, so it bleeds off every edge ---- */
+.mosaic {
+  position: absolute; left: -120px; top: -150px; width: 1500px;
+  display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px;
+  transform: rotate(-6deg);
+}
+.mosaic img { display: block; width: 100%; aspect-ratio: 1200 / 630; object-fit: cover; border-radius: 14px }
+/* darkest behind the plate, so the covers at the edges keep their colour */
+.tint { position: absolute; inset: 0; background: radial-gradient(closest-side, rgba(4, 26, 128, 0.72), rgba(4, 26, 128, 0.28)) }
+
+/* ---- name plate ---- */
+.plate {
+  position: absolute; left: 190px; top: 178px; width: 820px; height: 262px;
+  display: flex; align-items: center; gap: 34px; padding: 0 44px;
+  background: var(--paper); color: #0b0b0c;
+  border-radius: 34px; border: 4px solid var(--ink); box-shadow: 0 14px 0 var(--ink);
+}
+.avatar {
+  width: 150px; height: 150px; border-radius: 50%; object-fit: cover;
+  box-shadow: 0 0 0 5px var(--paper), 0 0 0 10px var(--blue);
+}
+h1 { font: 700 70px/1 Fredoka, sans-serif; letter-spacing: -0.015em; white-space: nowrap }
+h1 span { color: #9a9da6 }
+.tagline { margin-top: 14px; font-size: 23px; font-weight: 700; line-height: 1.35; color: #5c5f66 }
+.tagline b { font-weight: 800; color: var(--blue) }
+</style></head><body>
+
+<div class="mosaic"></div>
+<div class="tint"></div>
+
+<div class="plate">
+  <img class="avatar" src="https://avatars.githubusercontent.com/u/130494?s=460">
+  <div>
+    <h1>Endel <span>Dreyer</span></h1>
+    <p class="tagline"></p>
+  </div>
+</div>
+
+<script src="../work.js"></script>
+<script>
+const COLS = 6, ROWS = 8;
+// hand-picked so neighbouring covers differ in colour; anything new in work.js is appended
+const ORDER = ["Brawlball", "Colyseus", "Fable of War", "Netcode.io", "Freeskater.io", "ColyStrike",
+  "Trash Panda Royale", "Colyseus AI Skill", "Colyseus Karts", "MOBA", "Air Hockey", "Platformer"];
+
+const rank = w => { const i = ORDER.indexOf(w.title); return i < 0 ? ORDER.length : i; };
+const covers = WORK.filter(w => w.image).sort((a, b) => rank(a) - rank(b));
+
+const mosaic = document.querySelector('.mosaic');
+for (let r = 0; r < ROWS; r++) {
+  for (let c = 0; c < COLS; c++) {
+    // each row starts 5 further on, so a cover never sits under itself
+    mosaic.appendChild(new Image()).src = '../' + covers[(r * 5 + c) % covers.length].image;
+  }
+}
+
+const count = (...groups) => WORK.filter(w => groups.includes(w.group)).length;
+document.querySelector('.tagline').innerHTML =
+  `Creator of <b>Colyseus</b>.<br>${count('demos', 'games')} multiplayer games, ` +
+  `${count('colyseus') - 1} SDKs &amp; tools,<br>and netcode in Zig.`;
+</script>
+</body></html>
