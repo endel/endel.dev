@@ -139,7 +139,7 @@ function avatarUrl(url, px) {
 
 const SPONSOR_TIERS = [
   { tier: "sponsor", label: "Sponsors", px: 72, rel: "sponsored noopener", named: true },
-  { tier: "backer", label: "Backers", px: 40, rel: "nofollow noopener", named: false },
+  { tier: "backer", label: "Backers", px: 40, rel: "sponsored noopener", named: false },
   { tier: "past", label: "Past sponsors", px: 28, rel: "nofollow noopener", named: false },
 ];
 
