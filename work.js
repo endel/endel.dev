@@ -24,7 +24,7 @@
 /** Groups render in this order within their band. `url` links the heading. */
 window.GROUPS = [
   { id: "colyseus", title: "Colyseus", url: "https://colyseus.io", note: "The open-source multiplayer framework, and what surrounds it." },
-  { id: "demos", title: "Premium demos", url: "https://github.com/sponsors/endel", note: "Free to play. Full source for sponsors." },
+  { id: "demos", title: "Colyseus: Premium demos", url: "https://github.com/sponsors/endel", note: "Free to play. Full source for sponsors." },
   { id: "games", title: "Games", url: "https://gamestd.io", note: "Multiplayer, in your browser. Published as gamestd.io." },
   { id: "netcode", title: "Netcode.io", url: "https://netcode.io", note: "Networking software in pure Zig." },
   { id: "talks", title: "Talks & writing", note: "" },
@@ -102,6 +102,13 @@ window.WORK = [
     image: "images/og/fable-of-war.webp",
     desc: "A 50-player RTS battle royale in one room: server-side fog of war through StateView, flow-field pathfinding, and bots in the empty seats.",
     tags: ["RTS", "Fog of war"],
+  },
+  {
+    band: "shipped", group: "demos", status: "free",
+    title: "Trash Panda Royale", url: "https://wavedash.com/games/trash-panda-royale",
+    image: "images/og/trash-panda-royale.webp",
+    desc: "A 16-player battle royale: chibi raccoons drop into a toy town, and only one walks away with the trash dinner.",
+    tags: ["Battle royale", "PixiJS"],
   },
   {
     band: "shipped", group: "demos",
