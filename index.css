@@ -245,12 +245,31 @@ h1 .surname { color: var(--muted); opacity: 0.6; }
   transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
 }
 
-a.card:hover {
+a.card:hover,
+.card-multi:hover {
   text-decoration: none;
   transform: translateY(-4px);
   border-color: var(--acc);
   box-shadow: 0 10px 0 var(--border);
 }
+
+/* a card with extra links: the title link stretches over the whole card */
+.card-multi { position: relative; }
+
+.card-main { color: inherit; }
+.card-main:hover { text-decoration: none; }
+.card-main::after { content: ""; position: absolute; inset: 0; }
+
+.card-links {
+  position: relative; /* above the stretched title link */
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  font-size: 0.95rem;
+  font-weight: 800;
+}
+
+.card-links a::after { content: " ↗"; }
 
 .card-media {
   position: relative;
@@ -352,7 +371,8 @@ a.card:hover {
   box-shadow: none;
 }
 
-.band-next a.card:hover {
+.band-next a.card:hover,
+.band-next .card-multi:hover {
   border-style: solid;
   border-color: var(--acc);
   background: var(--card);

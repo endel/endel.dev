@@ -30,18 +30,36 @@ function media(item) {
 }
 
 function card(item, lead) {
-  const node = item.url ? external(el("a", "card")) : el("div", "card");
-  if (item.url) node.href = item.url;
+  // links can't nest, so a card with extra links is a div whose title link covers it
+  const multi = item.url && item.links?.length;
+  const node = item.url && !multi ? external(el("a", "card")) : el("div", "card");
+  if (multi) node.classList.add("card-multi");
+  else if (item.url) node.href = item.url;
   if (lead) node.classList.add("card-lead");
   if (!item.image && !item.logo) console.warn(`work.js: "${item.title}" has no image or logo`);
   node.append(media(item));
 
   const body = el("div", "card-body");
   const head = el("div", "card-head");
-  head.append(el("h4", "card-title", item.title));
+  const title = el("h4", "card-title", multi ? null : item.title);
+  if (multi) {
+    const main = external(el("a", "card-main", item.title));
+    main.href = item.url;
+    title.append(main);
+  }
+  head.append(title);
   if (item.status) head.append(el("span", "chip chip-status", item.status));
   body.append(head);
   if (item.desc) body.append(el("p", "card-desc", item.desc));
+  if (multi) {
+    const links = el("p", "card-links");
+    for (const link of item.links) {
+      const a = external(el("a", null, link.label));
+      a.href = link.url;
+      links.append(a);
+    }
+    body.append(links);
+  }
   if (item.tags?.length) {
     const tags = el("div", "tags");
     for (const tag of item.tags) tags.append(el("span", "chip", tag));

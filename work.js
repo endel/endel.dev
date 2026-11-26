@@ -12,6 +12,7 @@
  *            contained on a dark tile; `tile` overrides the tile colour
  *   status   optional chip: "alpha", "TBA", "coming soon", …
  *   tags     optional list of small labels
+ *   links    optional extra places to find it: [{ label, url }]
  *   year     optional, shown in the Past list
  *
  * Every card needs an `image` or a `logo` (Past entries are a plain list and
@@ -152,6 +153,7 @@ window.WORK = [
     title: "Brawlball", url: "https://brawlball.io",
     image: "images/og/brawlball.webp",
     desc: "3v3 arcade soccer. Dash, slide-tackle and bend shots round obstacles.",
+    links: [{ label: "Also on Wavedash", url: "https://wavedash.com/games/brawlball" }],
     tags: ["Sports"],
   },
   {
