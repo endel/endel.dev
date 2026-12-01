@@ -7,8 +7,8 @@
   --card: #ffffff;
   --border: #d4d4d0;
   --acc: #0a3cff;
-  --next-bg: #f0f3ff;
-  --next-line: #9db0ff;
+  --exp-bg: #f0f3ff;
+  --exp-line: #9db0ff;
   --past-bg: #f2f2f0;
   --gutter: clamp(16px, 3.2vw, 64px);
   --rail: clamp(150px, 13vw, 240px);
@@ -22,8 +22,8 @@
     --card: #14161b;
     --border: #2c2f37;
     --acc: #7d97ff;
-    --next-bg: #10142a;
-    --next-line: #3c4a94;
+    --exp-bg: #10142a;
+    --exp-line: #3c4a94;
     --past-bg: #060709;
   }
 }
@@ -154,9 +154,9 @@ h1 .surname { color: var(--muted); opacity: 0.6; }
   font-size: 0.95rem;
 }
 
-.band-next { background: var(--next-bg); }
+.band-experiments { background: var(--exp-bg); }
 .band-past { background: var(--past-bg); }
-.band-next .rail h2 { color: var(--acc); }
+.band-experiments .rail h2 { color: var(--acc); }
 .band-past .rail h2 { color: var(--muted); }
 
 .group + .group { margin-top: clamp(32px, 5vh, 56px); }
@@ -364,15 +364,27 @@ a.card:hover,
   }
 }
 
-/* "Next" cards read as blueprints: dashed, no fill */
-.band-next .card {
+/* a flat group: equal cards side by side, wrapping when narrow */
+.pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: clamp(12px, 1.2vw, 22px);
+  padding: 4px 2px 0;
+}
+
+.pair .card-title { font-size: clamp(1.25rem, 1.7vw, 1.6rem); }
+.pair .card-desc { font-size: 1.02rem; }
+.pair .card-body { gap: 10px; padding: clamp(16px, 2cqw, 26px); }
+
+/* Experiments read as blueprints: dashed, no fill */
+.band-experiments .card {
   background: transparent;
-  border: 2px dashed var(--next-line);
+  border: 2px dashed var(--exp-line);
   box-shadow: none;
 }
 
-.band-next a.card:hover,
-.band-next .card-multi:hover {
+.band-experiments a.card:hover,
+.band-experiments .card-multi:hover {
   border-style: solid;
   border-color: var(--acc);
   background: var(--card);

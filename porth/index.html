@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Porth — compile a browser game to a native binary (experiment)</title>
+  <meta name="description" content="An experiment, work in progress: Porth compiles a browser game written in TypeScript or JavaScript to a native binary for macOS, Windows, Linux and iOS: ahead of time, with no V8 and no webview.">
+  <link rel="canonical" href="https://endel.dev/porth/">
+
+  <!-- Open Graph / Twitter -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://endel.dev/porth/">
+  <meta property="og:title" content="Porth — compile a browser game to a native binary">
+  <meta property="og:description" content="TypeScript in, a native executable out: ahead of time, with no V8 and no webview.">
+  <meta property="og:image" content="https://endel.dev/images/og/porth.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The Porth logo above the words: browser games, compiled to native binaries.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://endel.dev/images/og/porth.jpg">
+  <meta name="twitter:creator" content="@endel">
+
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" type="text/css" href="porth.css">
+
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-VNNBXEJX7N"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-VNNBXEJX7N');
+  </script>
+</head>
+
+<body>
+
+  <header class="hero">
+    <nav class="top" aria-label="Site">
+      <a class="back" href="/">← endel.dev</a>
+      <span class="top-links">
+        <a href="https://github.com/endel/porth">GitHub</a>
+        <a href="https://www.npmjs.com/package/@endel/porth">npm</a>
+      </span>
+    </nav>
+
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <div class="brand">
+          <img class="logo" src="logo.svg" alt="Porth" width="1918" height="560">
+          <a class="wip" href="#status">Experiment · work in progress</a>
+        </div>
+        <h1>Browser games, compiled to native binaries.</h1>
+        <p class="lede">
+          Porth takes a game written for the browser in TypeScript or JavaScript and builds an executable
+          for macOS, Windows, Linux and iOS. The script is compiled ahead of time: the binary carries
+          no V8, no webview and no interpreter for your code.
+        </p>
+
+        <div class="install">
+          <code id="install-cmd">npm install -g @endel/porth</code>
+          <button type="button" class="copy" data-copy="install-cmd">Copy</button>
+        </div>
+        <p class="fine">v0.0.2. Needs node 26+; zig is downloaded on the first build.</p>
+      </div>
+
+      <figure class="term" aria-label="Building a game for each platform">
+        <figcaption><span class="dots" aria-hidden="true"></span>zsh</figcaption>
+<pre><code><span class="p">$</span> porth build game.ts                    <span class="c"># dist/macos/game</span>
+<span class="p">$</span> porth build game.ts --app              <span class="c"># dist/macos/game.app</span>
+<span class="p">$</span> porth build game.ts --target windows   <span class="c"># dist/windows/game.exe</span>
+<span class="p">$</span> porth build game.ts --target linux
+<span class="p">$</span> porth build game.ts --target ios       <span class="c"># dist/ios/game.app</span>
+<span class="p">$</span> porth run game.ts</code></pre>
+      </figure>
+    </div>
+  </header>
+
+  <main>
+
+    <aside class="status" id="status" aria-label="Project status">
+      <div>
+        <strong>This is an experiment, and a work in progress.</strong>
+        <p>
+          Porth is not ready to ship a game with. Much of the browser is still missing, anything can change
+          between versions, and a page that runs today may not build tomorrow. Try it, break it, and
+          <a href="https://github.com/endel/porth/issues">report what you find</a>.
+        </p>
+      </div>
+    </aside>
+
+    <section class="block" id="how">
+      <div class="block-head">
+        <h2>The page's script, unchanged</h2>
+        <p>
+          The entry is the script your page already loads: no porth import, no shims. A Vite-style project
+          builds as it is, with TypeScript and JSX, imported images and CSS, and <code>import.meta.env</code>.
+        </p>
+      </div>
+
+      <ol class="pipe">
+        <li>
+          <span class="pipe-tool">game.ts</span>
+          <h3>Your game</h3>
+          <p>The page's module script and what it imports: three.js, pixi.js, your own code.</p>
+        </li>
+        <li>
+          <span class="pipe-tool">esbuild</span>
+          <h3>Modules to plain JS</h3>
+          <p>One output per module, so rebuilds stay incremental.</p>
+        </li>
+        <li>
+          <span class="pipe-tool">Porffor</span>
+          <h3>JS to C, ahead of time</h3>
+          <p><a href="https://github.com/CanadaHonk/porffor">Porffor</a> compiles each module to a C unit. Nothing is generated at run time.</p>
+        </li>
+        <li>
+          <span class="pipe-tool">zig</span>
+          <h3>Linked with a browser</h3>
+          <p>The units link against porth's runtime, cross-compiled for each target.</p>
+        </li>
+        <li class="pipe-out">
+          <span class="pipe-tool">game · game.exe · game.app</span>
+          <h3>A native program</h3>
+          <p>A window, a GPU context and your frame loop.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="block" id="frames">
+      <div class="block-head">
+        <h2>Frames from native windows</h2>
+        <p>
+          Each of these is a three.js example's own module script, compiled with porth. The picture was saved
+          by the binary itself, from the window it opened. A pixi.js v8 game with Colyseus runs too: rendering,
+          HUD text, input, sound, and a live match against a local server.
+        </p>
+      </div>
+
+      <div class="shots">
+        <figure class="shot shot-wide">
+          <figcaption>three.js webgl - GLTFloader</figcaption>
+          <img src="frames/webgl_loader_gltf.webp" alt="A reflective sci-fi helmet in a shopping arcade, rendered natively." width="800" height="500">
+        </figure>
+        <figure class="shot">
+          <figcaption>webgl - postprocessing - unreal bloom</figcaption>
+          <img src="frames/webgl_postprocessing_unreal_bloom.webp" alt="A glowing neon wireframe object with bloom." width="800" height="500" loading="lazy">
+        </figure>
+        <figure class="shot">
+          <figcaption>webgl - shaders - ocean</figcaption>
+          <img src="frames/webgl_shaders_ocean.webp" alt="A cube floating on an ocean at sunset." width="800" height="500" loading="lazy">
+        </figure>
+        <figure class="shot">
+          <figcaption>webgl - geometry - minecraft</figcaption>
+          <img src="frames/webgl_geometry_minecraft.webp" alt="A blocky voxel landscape of grass and dirt." width="800" height="500" loading="lazy">
+        </figure>
+        <figure class="shot">
+          <figcaption>webgl - materials - environment maps</figcaption>
+          <img src="frames/webgl_materials_envmaps.webp" alt="A mirror sphere reflecting a bridge over a river." width="800" height="500" loading="lazy">
+        </figure>
+        <figure class="shot">
+          <figcaption>webgl - materials - clearcoat</figcaption>
+          <img src="frames/webgl_materials_physical_clearcoat.webp" alt="Four spheres with car paint, carbon fibre, golf ball and lacquer materials." width="800" height="500" loading="lazy">
+        </figure>
+        <figure class="shot">
+          <figcaption>webgl - lights - spotlight</figcaption>
+          <img src="frames/webgl_lights_spotlight.webp" alt="A winged statue lit by a textured spotlight." width="800" height="500" loading="lazy">
+        </figure>
+        <figure class="shot">
+          <figcaption>webgl - skinning and morphing</figcaption>
+          <img src="frames/webgl_animation_skinning_morph.webp" alt="A cartoon robot mid-animation on a white floor." width="800" height="500" loading="lazy">
+        </figure>
+        <figure class="shot">
+          <figcaption>webgl - instancing - dynamic</figcaption>
+          <img src="frames/webgl_instancing_dynamic.webp" alt="A field of turquoise instanced blocks with a patch of orange ones." width="800" height="500" loading="lazy">
+        </figure>
+      </div>
+    </section>
+
+    <section class="block" id="browser">
+      <div class="block-head">
+        <h2>The browser your game expects</h2>
+        <p>
+          Porth supplies the page's side of the web platform on top of SDL3, ANGLE and Dawn.
+          The README keeps the <a href="https://github.com/endel/porth#browser-api-parity">full parity table</a>:
+          what works, what is inert, what is missing.
+        </p>
+      </div>
+
+      <dl class="apis">
+        <div><dt>Drawing</dt><dd>WebGL2 through ANGLE. WebGPU through Dawn, on macOS so far. <code>requestAnimationFrame</code> at the display's rate.</dd></div>
+        <div><dt>2d canvas</dt><dd>Paths, gradients, text, images and compositing, and a 2d canvas as a texture.</dd></div>
+        <div><dt>Input</dt><dd>Mouse, pointer, keyboard and touch events, pointer lock, gamepads with rumble.</dd></div>
+        <div><dt>Audio</dt><dd>Web Audio's graph and <code>&lt;audio&gt;</code>, decoding Ogg Vorbis, MP3 and WAV. No gesture needed.</dd></div>
+        <div><dt>Network</dt><dd><code>fetch</code>, WebSocket and WebTransport, with TLS 1.3 from <a href="https://github.com/endel/quic-zig">quic-zig</a>.</dd></div>
+        <div><dt>Storage</dt><dd><code>localStorage</code> is a file in the system's per-app data directory.</dd></div>
+        <div><dt>WebXR</dt><dd><code>immersive-vr</code> sessions over OpenXR, on macOS and Windows.</dd></div>
+        <div><dt>WebAssembly</dt><dd>Interpreted, and linked in only when the page names it.</dd></div>
+      </dl>
+    </section>
+
+    <section class="block" id="targets">
+      <div class="block-head">
+        <h2>Where it runs</h2>
+        <p>Every target builds from a Mac. Windows also builds from Windows.</p>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th scope="col">Target</th><th scope="col">Runs</th><th scope="col">Draws with</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">macOS</th><td><span class="yes">Yes</span></td><td>ANGLE on OpenGL or Metal; Dawn on Metal for WebGPU</td></tr>
+            <tr><th scope="row">Windows x64</th><td><span class="yes">Yes</span></td><td>ANGLE on Direct3D 11</td></tr>
+            <tr><th scope="row">iOS arm64</th><td><span class="yes">Yes, on an iPhone</span></td><td>The system's GLES 3</td></tr>
+            <tr><th scope="row">Linux x64, arm64</th><td><span class="maybe">Builds, untested</span></td><td>The system's GLES 3 (Mesa)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="block" id="limits">
+      <div class="block-head">
+        <h2>It is not a browser</h2>
+        <p>A compiled page differs from a loaded one in ways worth knowing before you start.</p>
+      </div>
+
+      <ul class="limits">
+        <li><strong>Only the canvas shows.</strong> DOM elements exist and hold state, and nothing lays them out or paints them. An HTML or React HUD is invisible: draw the interface in the canvas.</li>
+        <li><strong>No code at run time.</strong> <code>eval</code> and <code>new Function</code> refuse, so libraries that probe for them take their interpreted paths.</li>
+        <li><strong>No workers.</strong> <code>new Worker</code> throws, as it does under a policy that forbids them.</li>
+        <li><strong>WebAssembly has no JIT.</strong> Fine for a decoder at load time, costly for per-frame work such as a wasm physics engine.</li>
+        <li><strong>Speed depends on the script.</strong> A page that does little script per frame already beats Chrome (the minecraft example: 0.10&nbsp;ms a frame against 0.20). One that does a lot loses (4000 three.js meshes: 29.5&nbsp;ms against 4.0).</li>
+      </ul>
+
+      <p class="more">
+        What a game still cannot do is ordered in the
+        <a href="https://github.com/endel/porth/blob/main/docs/roadmap.md">roadmap</a>.
+      </p>
+    </section>
+
+  </main>
+
+  <footer>
+    <div class="cta">
+      <a class="button" href="https://github.com/endel/porth">Read the source on GitHub →</a>
+      <a class="button button-quiet" href="https://www.npmjs.com/package/@endel/porth">@endel/porth on npm</a>
+    </div>
+    <p>
+      MIT licensed. An experiment by <a href="/">Endel Dreyer</a>, built on
+      <a href="https://github.com/CanadaHonk/porffor">Porffor</a>, SDL3, ANGLE, Dawn and zig.
+    </p>
+  </footer>
+
+  <script>
+    for (const button of document.querySelectorAll("[data-copy]")) {
+      button.addEventListener("click", async () => {
+        await navigator.clipboard.writeText(document.getElementById(button.dataset.copy).textContent);
+        button.textContent = "Copied";
+        setTimeout(() => (button.textContent = "Copy"), 1600);
+      });
+    }
+  </script>
+
+</body>
+</html>

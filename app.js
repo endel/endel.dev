@@ -13,6 +13,12 @@ function external(a) {
   return a;
 }
 
+/** Sets a link's address; only one that leaves the site opens a new tab. */
+function link(a, url) {
+  a.href = url;
+  return /^https?:/.test(url) ? external(a) : a;
+}
+
 function media(item) {
   const box = el("div", "card-media");
   const img = el("img");
@@ -32,9 +38,8 @@ function media(item) {
 function card(item, lead) {
   // links can't nest, so a card with extra links is a div whose title link covers it
   const multi = item.url && item.links?.length;
-  const node = item.url && !multi ? external(el("a", "card")) : el("div", "card");
+  const node = item.url && !multi ? link(el("a", "card"), item.url) : el("div", "card");
   if (multi) node.classList.add("card-multi");
-  else if (item.url) node.href = item.url;
   if (lead) node.classList.add("card-lead");
   if (!item.image && !item.logo) console.warn(`work.js: "${item.title}" has no image or logo`);
   node.append(media(item));
@@ -43,9 +48,7 @@ function card(item, lead) {
   const head = el("div", "card-head");
   const title = el("h4", "card-title", multi ? null : item.title);
   if (multi) {
-    const main = external(el("a", "card-main", item.title));
-    main.href = item.url;
-    title.append(main);
+    title.append(link(el("a", "card-main", item.title), item.url));
   }
   head.append(title);
   if (item.status) head.append(el("span", "chip chip-status", item.status));
@@ -53,11 +56,7 @@ function card(item, lead) {
   if (item.desc) body.append(el("p", "card-desc", item.desc));
   if (multi) {
     const links = el("p", "card-links");
-    for (const link of item.links) {
-      const a = external(el("a", null, link.label));
-      a.href = link.url;
-      links.append(a);
-    }
+    for (const extra of item.links) links.append(link(el("a", null, extra.label), extra.url));
     body.append(links);
   }
   if (item.tags?.length) {
@@ -118,19 +117,20 @@ function renderBand(band) {
 
     const section = el("section", "group");
     const header = el("header", "group-head");
-    const title = el("h3", "group-title");
-    if (group.url) {
-      const link = external(el("a", null, group.title));
-      link.href = group.url;
-      title.append(link);
-    } else {
-      title.textContent = group.title;
+    if (group.title) {
+      const title = el("h3", "group-title");
+      if (group.url) title.append(link(el("a", null, group.title), group.url));
+      else title.textContent = group.title;
+      header.append(title);
+      if (group.note) header.append(el("p", "group-note", group.note));
+      section.append(header);
     }
-    header.append(title);
-    if (group.note) header.append(el("p", "group-note", group.note));
-    section.append(header);
 
-    if (band === "past") {
+    if (group.flat) {
+      const list = el("div", "pair");
+      for (const item of members) list.append(card(item));
+      section.append(list);
+    } else if (band === "past") {
       const list = el("ul", "rows");
       for (const item of members) list.append(row(item));
       section.append(list);
@@ -201,5 +201,5 @@ async function renderSponsors() {
   }
 }
 
-for (const band of ["shipped", "next", "past"]) renderBand(band);
+for (const band of ["shipped", "experiments", "past"]) renderBand(band);
 renderSponsors();

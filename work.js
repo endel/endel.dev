@@ -2,10 +2,10 @@
  * Everything listed on the page. To add work, append one object to WORK.
  *
  * Entry fields:
- *   band     "shipped" | "next" | "past"   which section it shows in
+ *   band     "shipped" | "experiments" | "past"   which section it shows in
  *   group    id from GROUPS below
  *   title    display name
- *   url      where the card links to
+ *   url      where the card links to; a path on this site opens in the same tab
  *   desc     one sentence
  *   image    full-bleed cover, ideally the project's 1200x630 share image
  *   logo     use instead of image when there is only a mark: it is shown
@@ -19,15 +19,20 @@
  * need neither). The first entry of a group is its big opening card; the rest
  * follow in a sideways-scrolling row, in the order written here.
  *
- * Shipping something is a one-line change: band "next" → "shipped".
+ * Shipping something is a one-line change: band "experiments" → "shipped",
+ * and a group from GROUPS.
  */
 
-/** Groups render in this order within their band. `url` links the heading. */
+/**
+ * Groups render in this order within their band. `url` links the heading.
+ * A group without a title has no heading; `flat` lays its cards side by side
+ * at equal size, with no big opening card.
+ */
 window.GROUPS = [
   { id: "colyseus", title: "Colyseus", url: "https://colyseus.io", note: "The open-source multiplayer framework, and what surrounds it." },
   { id: "demos", title: "Colyseus: Premium demos", url: "https://github.com/sponsors/endel", note: "Free to play. Full source for sponsors." },
   { id: "games", title: "Games", url: "https://gamestd.io", note: "Multiplayer, in your browser. Published as gamestd.io." },
-  { id: "netcode", title: "Netcode.io", url: "https://netcode.io", note: "Networking software in pure Zig." },
+  { id: "experiments", flat: true },
   { id: "talks", title: "Talks & writing", note: "" },
   { id: "research", title: "Research", note: "" },
   { id: "oss", title: "Earlier open source", note: "" },
@@ -164,36 +169,22 @@ window.WORK = [
     tags: ["Skate", "New"],
   },
 
-  // ---- next: netcode.io ----
+  // ---- experiments ----
   {
-    band: "next", group: "netcode",
+    band: "experiments", group: "experiments",
     title: "Netcode.io", url: "https://netcode.io",
     image: "images/og/netcode-io.webp",
     desc: "A family of networking software in pure Zig, all built on top of quic-zig.",
   },
   {
-    band: "next", group: "netcode", status: "alpha",
-    title: "quic-zig", url: "https://github.com/endel/quic-zig",
-    logo: "images/logos/quic-zig.svg",
-    desc: "QUIC v1 & v2, TLS 1.3, HTTP/3, WebTransport and Media over QUIC.",
-  },
-  {
-    band: "next", group: "netcode", status: "alpha",
-    title: "routez", url: "https://github.com/endel/routez",
-    logo: "images/logos/routez.svg",
-    desc: "nginx-style edge server: HTTP/1.1 + HTTP/3, reverse proxy, load balancing, automatic certificates, WebTransport relay.",
-  },
-  {
-    band: "next", group: "netcode",
-    title: "netcode-http", url: "https://github.com/endel/netcode-http",
-    logo: "images/logos/netcode-mark.svg",
-    desc: "Web framework built on top of quic-zig.",
-  },
-  {
-    band: "next", group: "netcode",
-    title: "node-netcode-io", url: "https://github.com/endel/node-netcode-io",
-    logo: "images/logos/netcode-mark.svg",
-    desc: "WebSocket and WebTransport on one port for Node.js, powered by quic-zig.",
+    band: "experiments", group: "experiments",
+    title: "Porth", url: "/porth/",
+    image: "images/og/porth.webp",
+    desc: "Compiles a browser game written in TypeScript to a native binary: no V8, no webview.",
+    links: [
+      { label: "GitHub", url: "https://github.com/endel/porth" },
+      { label: "npm", url: "https://www.npmjs.com/package/@endel/porth" },
+    ],
   },
 
   // ---- past ----

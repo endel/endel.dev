@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<!-- Source of images/og/porth.webp and porth.jpg: the Porth logo over frames its binaries rendered. Render with scripts/porth-thumb.sh -->
+<html><head><meta charset="UTF-8">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@700&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box }
+body {
+  width: 1200px; height: 630px; overflow: hidden; position: relative;
+  background: radial-gradient(90% 120% at 100% 0%, #2a1a52 0%, transparent 60%), #130d22;
+  color: #fff; font-family: Fredoka, sans-serif;
+}
+.logo { position: absolute; left: 72px; top: 76px; height: 132px }
+h1 { position: absolute; left: 72px; top: 262px; width: 600px; font-size: 62px; line-height: 1.06; letter-spacing: -0.01em }
+p { position: absolute; left: 72px; bottom: 70px; font: 600 25px ui-monospace, "SF Mono", Menlo, monospace; color: #b9a7dd }
+p b { color: #a364f3; font-weight: 600 }
+
+/* three native frames, fanned off the right edge */
+.shot {
+  position: absolute; width: 470px; aspect-ratio: 8 / 5;
+  border: 3px solid #3a2c5e; border-radius: 20px; box-shadow: 0 8px 0 #0a0614;
+  background: center / cover #0d0919;
+}
+.s1 { right: -96px; top: 34px; background-image: url(../porth/frames/webgl_postprocessing_unreal_bloom.webp); transform: rotate(4deg) }
+.s2 { right: 54px; top: 190px; background-image: url(../porth/frames/webgl_loader_gltf.webp); transform: rotate(-3deg) }
+.s3 { right: -70px; top: 372px; background-image: url(../porth/frames/webgl_geometry_minecraft.webp); transform: rotate(3deg) }
+</style></head><body>
+<div class="shot s1"></div>
+<div class="shot s3"></div>
+<div class="shot s2"></div>
+<img class="logo" src="../porth/logo.svg">
+<h1>Browser games, compiled to native binaries.</h1>
+<p>game.ts <b>→</b> game.exe · game.app</p>
+</body></html>
