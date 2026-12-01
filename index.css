@@ -12,6 +12,8 @@
   --past-bg: #f2f2f0;
   --gutter: clamp(16px, 3.2vw, 64px);
   --rail: clamp(150px, 13vw, 240px);
+  --slant: clamp(28px, 4.5vw, 72px);
+  --slant-shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 60' preserveAspectRatio='none'%3E%3Cpath fill-opacity='.45' d='M0 44L1200 0V60H0Z'/%3E%3Cpath d='M0 60L1200 16V60H0Z'/%3E%3C/svg%3E");
 }
 
 @media (prefers-color-scheme: dark) {
@@ -423,34 +425,53 @@ a.card:hover,
 
 .sponsors {
   display: grid;
-  grid-template-columns: var(--rail) minmax(0, 1fr);
+  /* the rail, widened only if the button needs it */
+  grid-template-columns: minmax(var(--rail), max-content) minmax(0, 1fr);
   gap: 24px var(--gutter);
   padding: clamp(28px, 5vh, 64px) var(--gutter);
-  border-top: 2px solid var(--border);
-  background: var(--card);
+  /* inverted against the page, in both themes */
+  --text: #f2f2f0;
+  --muted: #a9acb5;
+  --bg: #0b0c0f;
+  --border: #2c2f37;
+  --acc: #7d97ff;
+  background: var(--bg);
+  color: var(--text);
 }
 
-.sponsors-head h2 {
-  font-size: 1.05rem;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+@media (prefers-color-scheme: dark) {
+  .sponsors {
+    --text: #0b0b0c;
+    --muted: #5c5f66;
+    --bg: #f2f2f0;
+    --border: #d4d4d0;
+    --acc: #0a3cff;
+  }
+}
+
+.sponsors-head h2 { font-size: clamp(1.7rem, 2.6vw, 2.6rem); }
+
+/* wrap to the column instead of stretching it */
+.sponsors-head h2, .sponsors-head p {
+  width: 0;
+  min-width: 100%;
 }
 
 .sponsors-head p {
-  margin: 6px 0 14px;
+  margin: 6px 0 18px;
   color: var(--muted);
   font-size: 0.95rem;
 }
 
 .button {
   display: inline-block;
-  padding: 10px 18px;
+  padding: 13px 22px;
   border-radius: 999px;
   background: var(--acc);
   box-shadow: 0 4px 0 color-mix(in srgb, var(--acc), #000 30%);
   color: var(--bg);
   font-weight: 800;
-  font-size: 0.95rem;
+  font-size: 1.1rem;
   white-space: nowrap;
 }
 
@@ -466,10 +487,10 @@ a.card:hover,
 .sponsor-label {
   font-size: 0.72rem;
   font-family: inherit;
-  font-weight: 600;
+  font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: var(--muted);
+  color: var(--text);
   margin-bottom: 10px;
 }
 
@@ -508,11 +529,40 @@ a.card:hover,
 
 .sponsor-tier-past .sponsor img {
   border-radius: 50%;
-  opacity: 0.55;
+  opacity: 0.8;
   transition: opacity 0.15s;
 }
 
 .sponsor-tier-past .sponsor:hover img { opacity: 1; }
+
+/* ---- slants: each section's colour cuts into the one above ---- */
+
+.band-shipped, .sponsors, .band-experiments, .band-past {
+  padding-bottom: calc(clamp(32px, 6vh, 80px) + var(--slant));
+}
+
+.sponsors, .band-experiments, .band-past, footer {
+  position: relative;
+  border-top: 0;
+}
+
+.sponsors::before,
+.band-experiments::before,
+.band-past::before,
+footer::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 calc(100% - 1px); /* 1px overlap hides the seam */
+  height: var(--slant);
+  background: inherit;
+  pointer-events: none;
+  /* back stripe at 45% alpha gives the in-between tone */
+  -webkit-mask: var(--slant-shape) center / 100% 100% no-repeat;
+  mask: var(--slant-shape) center / 100% 100% no-repeat;
+}
+
+/* mirrored so the slants alternate direction */
+.band-experiments::before, footer::before { transform: scaleX(-1); }
 
 /* ---- footer ---- */
 
@@ -522,7 +572,7 @@ a.card:hover,
 
 footer {
   padding: 28px var(--gutter) 40px;
-  border-top: 2px solid var(--border);
+  background: var(--bg);
   color: var(--muted);
   font-size: 0.9rem;
 }
